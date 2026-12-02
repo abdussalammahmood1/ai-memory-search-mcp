@@ -22,10 +22,12 @@ from ai_memory_search.config import (  # noqa: E402
 )
 from ai_memory_search.indexer import MemoryIndex  # noqa: E402
 from ai_memory_search.installer import (  # noqa: E402
+    add_repo_asset,
     install_all,
     install_antigravity,
     install_deepseek,
     install_qoder,
+    list_repo_assets,
 )
 from ai_memory_search.server import run_stdio_server  # noqa: E402
 
@@ -97,6 +99,21 @@ def _build_parser() -> argparse.ArgumentParser:
         default="all",
     )
 
+    # assets (agents/, skills/, tools/ folders in this git repo)
+    p_assets = sub.add_parser("assets", help="Manage separate agents/, skills/, and tools/ folders in repo")
+    assets_sub = p_assets.add_subparsers(dest="assets_cmd", required=True)
+    assets_sub.add_parser("list", help="List files in agents/, skills/, and tools/")
+
+    p_assets_add = assets_sub.add_parser("add", help="Add an agent, skill, or tool file/folder to the repo")
+    p_assets_add.add_argument("--kind", required=True, choices=("agent", "skill", "tool"))
+    p_assets_add.add_argument("--path", required=True, help="Source file or directory to add")
+    p_assets_add.add_argument("--name", help="Optional target name inside agents/, skills/, or tools/")
+    p_assets_add.add_argument(
+        "--install",
+        action="store_true",
+        help="Re-sync installed Antigravity and Qoder plugins after adding",
+    )
+
     return parser
 
 
@@ -119,6 +136,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             results = [install_deepseek()]
         print(json.dumps(results, indent=2))
         return 0
+
+    if args.command == "assets":
+        if args.assets_cmd == "list":
+            print(json.dumps(list_repo_assets(), indent=2))
+            return 0
+        if args.assets_cmd == "add":
+            added = add_repo_asset(
+                kind=args.kind,
+                source_path=Path(args.path),
+                name=args.name,
+            )
+            payload: dict[str, object] = {"added": added}
+            if args.install:
+                payload["installed"] = [install_antigravity(), install_qoder()]
+            print(json.dumps(payload, indent=2))
+            return 0
 
     index = MemoryIndex()
 

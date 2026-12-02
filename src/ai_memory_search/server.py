@@ -60,7 +60,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "source_types": {
                     "type": "array",
                     "items": {"type": "string", "enum": list(SUPPORTED_SOURCE_TYPES)},
-                    "description": "Filter by record kind: memory, session, artifact, or mixed.",
+                    "description": "Filter by record kind: memory, session, artifact, agent, skill, tool, or mixed.",
                 },
                 "workspace": {
                     "type": "string",
@@ -164,8 +164,8 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     {
         "name": "add_ai_source",
         "description": (
-            "Add or update an AI tool memory/session source by providing its file or directory "
-            "locations, then index it immediately."
+            "Add or update an AI tool memory, session, agent, skill, or tool source by providing "
+            "its file or directory locations, then index it immediately."
         ),
         "inputSchema": {
             "type": "object",

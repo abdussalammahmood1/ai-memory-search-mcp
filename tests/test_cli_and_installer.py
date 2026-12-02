@@ -7,7 +7,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ai_memory_search.installer import install_antigravity, install_deepseek, install_qoder
+from ai_memory_search.config import SourceConfig, save_sources
+from ai_memory_search.indexer import MemoryIndex
+from ai_memory_search.installer import (
+    add_repo_asset,
+    install_antigravity,
+    install_deepseek,
+    install_qoder,
+    list_repo_assets,
+)
 
 
 class InstallerTests(unittest.TestCase):
@@ -17,6 +25,59 @@ class InstallerTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
+
+    def test_add_repo_assets_and_sync_into_plugins(self) -> None:
+        repo = self.root / "repo"
+        repo.mkdir()
+        agent_src = self.root / "custom-agent.md"
+        agent_src.write_text("---\nname: custom-agent\ndescription: Custom\n---\nBody\n", encoding="utf-8")
+        skill_src = self.root / "custom-skill"
+        skill_src.mkdir()
+        (skill_src / "SKILL.md").write_text("---\nname: custom-skill\ndescription: Skill\n---\nSteps\n", encoding="utf-8")
+        tool_src = self.root / "helper_tool.py"
+        tool_src.write_text("#!/usr/bin/env python3\nprint('hello tool')\n", encoding="utf-8")
+
+        add_repo_asset(kind="agent", source_path=agent_src, repo_root=repo)
+        add_repo_asset(kind="skill", source_path=skill_src, repo_root=repo)
+        add_repo_asset(kind="tool", source_path=tool_src, repo_root=repo)
+
+        assets = list_repo_assets(repo_root=repo)
+        self.assertEqual(assets["agents"], ["custom-agent.md"])
+        self.assertEqual(assets["skills"], ["custom-skill/SKILL.md"])
+        self.assertEqual(assets["tools"], ["helper_tool.py"])
+
+        cfg_dir = self.root / ".gemini" / "config"
+        agy_res = install_antigravity(gemini_config_dir=cfg_dir, repo_root=repo)
+        self.assertEqual(agy_res["synced_assets"]["agents"], ["custom-agent.md"])
+        self.assertEqual(agy_res["synced_assets"]["tools"], ["helper_tool.py"])
+        self.assertTrue((cfg_dir / "plugins" / "ai-memory-search" / "agents" / "custom-agent.md").exists())
+        self.assertTrue((cfg_dir / "plugins" / "ai-memory-search" / "tools" / "helper_tool.py").exists())
+
+        qoder_dir = self.root / ".qoder"
+        q_res = install_qoder(qoder_dir=qoder_dir, repo_root=repo)
+        self.assertIn("custom-skill/SKILL.md", q_res["synced_assets"]["skills"])
+        self.assertTrue(
+            (qoder_dir / "plugins" / "cache" / "local" / "ai-memory-search" / "0.1.0" / "tools" / "helper_tool.py").exists()
+        )
+
+        # Verify indexing the separate tools/ folder works with format='auto'
+        cfg_file = self.root / "sources.json"
+        db_file = self.root / "index.db"
+        save_sources(
+            [
+                SourceConfig(
+                    source_id="repo-tools",
+                    tool="custom",
+                    source_type="tool",
+                    format="auto",
+                    paths=[str(repo / "tools")],
+                )
+            ],
+            cfg_file,
+        )
+        idx = MemoryIndex(db_path=db_file, config_path=cfg_file)
+        hits = idx.search("hello tool", tools=["custom"], source_types=["tool"])
+        self.assertEqual(len(hits), 1)
 
     def test_install_antigravity(self) -> None:
         cfg_dir = self.root / ".gemini" / "config"

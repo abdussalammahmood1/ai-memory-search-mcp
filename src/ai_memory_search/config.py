@@ -17,12 +17,13 @@ SUPPORTED_FORMATS = (
     "qoder_memory_db",
     "antigravity_db",
     "markdown_dir",
+    "text_dir",
     "generic_jsonl",
     "generic_json",
     "generic_sqlite",
 )
 
-SUPPORTED_SOURCE_TYPES = ("memory", "session", "artifact", "mixed")
+SUPPORTED_SOURCE_TYPES = ("memory", "session", "artifact", "agent", "skill", "tool", "mixed")
 
 
 @dataclass

@@ -17,7 +17,20 @@ from typing import Any, Callable
 from .config import SourceConfig
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".system_generated"}
-TEXT_EXTENSIONS = {".md", ".markdown", ".txt", ".rst", ".log", ".yaml", ".yml"}
+TEXT_EXTENSIONS = {
+    ".md",
+    ".markdown",
+    ".txt",
+    ".rst",
+    ".log",
+    ".yaml",
+    ".yml",
+    ".py",
+    ".sh",
+    ".ts",
+    ".js",
+    ".toml",
+}
 DB_EXTENSIONS = {".db", ".sqlite", ".sqlite3"}
 MAX_TEXT_FILE_BYTES = 2 * 1024 * 1024  # 2 MiB guard for arbitrary text files
 MAX_DOC_CHARS = 250_000
@@ -855,6 +868,7 @@ SINGLE_DOC_PARSERS: dict[str, Callable[[Path, SourceConfig], ParsedDocument | No
     "dsh_zstd_jsonl": parse_dsh_session_file,
     "qoder_jsonl": parse_qoder_jsonl_file,
     "markdown_dir": parse_markdown_file,
+    "text_dir": parse_markdown_file,
     "generic_jsonl": parse_generic_jsonl_file,
 }
 
