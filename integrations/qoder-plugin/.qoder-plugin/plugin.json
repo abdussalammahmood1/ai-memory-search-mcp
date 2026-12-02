@@ -1,0 +1,7 @@
+{
+  "name": "ai-memory-search",
+  "displayName": "AI Memory Search",
+  "version": "0.1.0",
+  "description": "Search memories, sessions, and artifacts across DeepSeek, Qoder, Antigravity, and custom AI tools.",
+  "keywords": ["qoder-plugin", "memory", "search", "mcp"]
+}

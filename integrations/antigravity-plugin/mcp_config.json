@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "ai-memory-search": {
+      "command": "python3",
+      "args": [
+        "/path/to/ai-memory-search-mcp/src/ai_memory_search/server.py"
+      ]
+    }
+  }
+}

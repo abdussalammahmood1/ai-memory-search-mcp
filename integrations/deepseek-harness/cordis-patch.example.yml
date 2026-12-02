@@ -1,0 +1,10 @@
+# Merge into ~/.dsh/profiles/web/cordis.patch.yml (or run: ai-memory-search install --target deepseek)
+- id: mcp-ai-memory-search
+  name: "@deepseek-ai/dsh-mcp-client"
+  config:
+    serverName: ai-memory-search
+    transport: stdio
+    command: "python3"
+    args:
+      - "/path/to/ai-memory-search-mcp/src/ai_memory_search/server.py"
+    env: {}

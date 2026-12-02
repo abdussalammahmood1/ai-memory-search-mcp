@@ -1,0 +1,11 @@
+{
+  "name": "ai-memory-search",
+  "displayName": "AI Memory Search",
+  "version": "0.1.0",
+  "description": "Search memories, sessions, and artifacts across DeepSeek, Qoder, Antigravity, and custom AI tools.",
+  "suggestedPrompts": [
+    "Search all my AI memories and sessions for recent work",
+    "Show my recent sessions across DeepSeek, Qoder, and Antigravity",
+    "Add a new AI tool memory or session folder to memory search"
+  ]
+}
